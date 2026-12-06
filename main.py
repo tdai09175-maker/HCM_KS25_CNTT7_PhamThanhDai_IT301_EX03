@@ -19,24 +19,20 @@ def show_orders(orders):
     if not orders:
         print("Chưa có đơn nào.")
     else:
-        for i in range(0,len(orders)):
-            print(f'{i+1}.{orders[i][0]}.{orders[i][1]}.{money(orders[i][2])}')
+        for i, order in enumerate(orders, start=1):
+            print(f"{i}. {order[0]} | {order[1]} | {money(order[2])}")
+        print(f"Tổng: {len(orders)} đơn")
 
 def add_bill(orders):
-    code_order = input('Bạn hãy nhập mã đơn muốn thêm:').strip().upper()
-    money = int(input('Bạn hãy nhập số tiền:'))
-
-    new_bill = add_order(orders,code_order,money)
-
-    return new_bill
+    code_order = input('Bạn hãy nhập mã đơn muốn thêm:')
+    amount = input('Bạn hãy nhập số tiền:')
+    add_order(orders, code_order, amount)
+    print("Thêm thành công")
 
 def cancel_bill(orders):
-    code_cancel = input('Hãy nhập đơn hàng cần hủy:').strip().upper()
-    delete = cancel_order(orders,code_cancel)
-
-    return delete
-
-
+    code_cancel = input('Hãy nhập đơn hàng cần hủy:')
+    count = cancel_order(orders, code_cancel)
+    print(f"Đã hủy {count} đơn.")
 
 def clean_menu(orders):
     """Chức năng 4, menu phụ."""
@@ -59,29 +55,29 @@ def clean_menu(orders):
     else:
         print("Lựa chọn không hợp lệ.")
 
-orders = make_orders()
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    
+    orders = make_orders()
     while True:
         show_menu()
-        choice =  input('Bạn hãy nhập sự lựa chọn:')
-        
-        match choice:
-            case '1':
-                show_orders(orders)
-            case '2':
-                add_bill(orders)
-            case '3':
-                cancel_bill(orders)
-            case '4':
-                clean_menu(orders)
+        choice = input('Bạn hãy nhập sự lựa chọn:').strip()
 
-            case '5':
-                print("Đã thoát chương trình.")
+        try:
+            if choice == '1':
+                show_orders(orders)
+            elif choice == '2':
+                add_bill(orders)
+            elif choice == '3':
+                cancel_bill(orders)
+            elif choice == '4':
+                clean_menu(orders)
+            elif choice == '5':
+                print("Đã chốt danh sách đơn. Tạm biệt!")
                 break
-            case _:
-                print('Vui lòng nhập đúng')
+            else:
+                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
+        except ValueError as error:
+            print(f"Lỗi: {error}")
 
 
 if __name__ == "__main__":

@@ -22,79 +22,58 @@ def money(amount):
 
 def add_order(orders, code, amount_text:int):
     """Thêm đơn mới trạng thái "MOI" vào cuối. Lỗi: "Mã đơn phải có dạng PC và 4 chữ số", "Số tiền phải là số nguyên dương"."""
+    code = str(code).strip().upper()
+    if len(code) != 6 or not code.startswith("PC") or not code[2:].isdigit():
+        raise ValueError("Mã đơn phải có dạng PC và 4 chữ số")
+
     try:
-        if not code.startswith('PC'):
-            print('Hãy nhập đúng định dạng mã')
-            return
-        if len(code[2:])!=4 or not code[2:].isdigit():
-            print('Hãy nhập đúng số')
-            return
-        if amount_text < 0:
-            print('Số tiền không được âm')
-            return
-        else:
-            new_order=[
-                code,'MOI',amount_text
-            ]
+        amount = int(amount_text)
+    except (TypeError, ValueError):
+        raise ValueError("Số tiền phải là số nguyên dương") from None
 
-            orders.append(new_order)
-            print('Thêm thành công')
+    if amount <= 0:
+        raise ValueError("Số tiền phải là số nguyên dương")
 
-            return new_order
-    
-    except ValueError:
-        print('Sai kiểu dữ liệu')
+    new_order = [code, "MOI", amount]
+    orders.append(new_order)
+    return new_order
   
 
 
 def cancel_order(orders, code):
     """Chuyển mọi đơn có mã code đang "MOI" sang "HUY", trả về số đơn đã hủy; không có đơn nào để hủy báo
     ValueError("Không có đơn <MÃ> đang chờ")."""
-    flag=False
-    count =0
-    if not orders:
-        print('Không có đơn nào')
-    for i in range(0,len(orders)):
-        if code == orders[i][0] and orders[i][1] == 'MOI':
-            orders[i][1] = 'HUY'
-            flag = True
-            count +=1
+    code = str(code).strip().upper()
+    count = 0
+    for order in orders:
+        if order[0] == code and order[1] == "MOI":
+            order[1] = "HUY"
+            count += 1
 
-    print(f'Đã hủy {count} đơn')       
-            
-    
-    if not flag:
-        print('Không tìm thấy')
+    if count == 0:
+        raise ValueError(f"Không có đơn {code} đang chờ")
+    return count
 
 
 def compact(orders):
     """Dồn các đơn MOI lên đầu, giữ nguyên thứ tự giữa chúng; HUY về cuối.
     Tại chỗ, một lượt. Trả về (số đơn MOI, số lần gán)."""
-    
     write = 0
     assign_count = 0
     moi_count = 0
 
-    # Dồn đơn MOI lên trước
-    for i in range(0, len(orders)):
-        if orders[i][1] == "MOI":
-            if write != i:
-                orders[write] = orders[i]
+    for read in range(len(orders)):
+        if orders[read][1] == "MOI":
+            if write != read:
+                temp = orders[write]
+                orders[write] = orders[read]
+                orders[read] = temp
                 assign_count += 1
 
             write += 1
             moi_count += 1
 
-    # Dồn đơn HUY về sau
-    for i in range(0, len(orders)):
-        if orders[i][1] == "HUY":
-            if write != i:
-                orders[write] = orders[i]
-                assign_count += 1
-
-            write += 1
-
-    return (moi_count, assign_count)
+    return moi_count, assign_count
 
 
 def drop_cancelled(orders):
